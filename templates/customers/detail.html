@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}{{ customer.name }}{% endblock %}
+{% block page_title %}Customer Detail{% endblock %}
+{% block page_subtitle %}{{ customer.customer_id }}{% endblock %}
+
+{% block content %}
+<div class="d-flex gap-2 mb-4">
+  <a href="{% url 'customers:edit' customer.pk %}" class="btn btn-warning"><i class="fa-solid fa-pen me-1"></i> Edit</a>
+  <a href="{% url 'customers:delete' customer.pk %}" class="btn btn-outline-danger"><i class="fa-solid fa-trash me-1"></i> Delete</a>
+  <a href="{% url 'customers:list' %}" class="btn btn-outline-secondary ms-auto"><i class="fa-solid fa-arrow-left me-1"></i> Back</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header"><h6 class="mb-0"><i class="fa-solid fa-user me-2"></i>Basic Info</h6></div>
+      <div class="card-body">
+        <table class="table table-borderless mb-0">
+          <tr><th style="width:40%">Customer ID</th><td><code>{{ customer.customer_id }}</code></td></tr>
+          <tr><th>Name</th><td>{{ customer.name }}</td></tr>
+          <tr><th>Email</th><td>{{ customer.email|default:'-' }}</td></tr>
+          <tr><th>Phone</th><td>{{ customer.phone|default:'-' }}</td></tr>
+          <tr><th>City</th><td>{{ customer.city|default:'-' }}</td></tr>
+          <tr><th>Address</th><td>{{ customer.address|default:'-' }}</td></tr>
+          <tr><th>Status</th><td>
+            {% if customer.is_active %}<span class="badge bg-success">Active</span>
+            {% else %}<span class="badge bg-secondary">Inactive</span>{% endif %}
+          </td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header"><h6 class="mb-0"><i class="fa-solid fa-wallet me-2"></i>Financial Info</h6></div>
+      <div class="card-body">
+        <table class="table table-borderless mb-0">
+          <tr><th style="width:50%">Credit Limit</th><td><strong>৳{{ customer.credit_limit|floatformat:2 }}</strong></td></tr>
+          <tr><th>Current Balance</th><td><strong class="text-danger">৳{{ customer.current_balance|floatformat:2 }}</strong></td></tr>
+          <tr><th>Created</th><td>{{ customer.created_at|date:"d M Y" }}</td></tr>
+          <tr><th>Last Updated</th><td>{{ customer.updated_at|date:"d M Y H:i" }}</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.pyc
+
+# Django
+*.log
+*.pot
+local_settings.py
+db.sqlite3
+media/
+
+# Virtual Environment
+venv/
+env/
+.venv/
+
+# Environment
+.env
+.env.local
+.env.production
+
+# Static collected
+staticfiles/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+node_modules/
+.DS_Store
+
+# Distribution
+dist/
+build/
+*.egg-info/
+
+# Scratch & Temporary Seed Scripts
+test_login.py
+refactor.py
+gen_part2.py
+generate_pages.py
+

@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block page_title %}Product Detail{% endblock %}
+{% block page_subtitle %}{{ product.product_code }}{% endblock %}
+
+{% block content %}
+<div class="d-flex gap-2 mb-4">
+  <a href="{% url 'products:edit' product.pk %}" class="btn btn-warning"><i class="fa-solid fa-pen me-1"></i> Edit</a>
+  <a href="{% url 'products:delete' product.pk %}" class="btn btn-outline-danger"><i class="fa-solid fa-trash me-1"></i> Delete</a>
+  <a href="{% url 'products:list' %}" class="btn btn-outline-secondary ms-auto"><i class="fa-solid fa-arrow-left me-1"></i> Back</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-header"><h6 class="mb-0">Product Information</h6></div>
+      <div class="card-body">
+        <table class="table table-borderless mb-0">
+          <tr><th style="width:35%">Product Code</th><td><code>{{ product.product_code }}</code></td></tr>
+          <tr><th>Name</th><td>{{ product.name }}</td></tr>
+          <tr><th>Category</th><td>{{ product.category.name|default:'-' }}</td></tr>
+          <tr><th>Unit</th><td>{{ product.get_unit_display }}</td></tr>
+          <tr><th>Description</th><td>{{ product.description|default:'-' }}</td></tr>
+          <tr><th>Status</th><td>{% if product.is_active %}<span class="badge bg-success">Active</span>{% else %}<span class="badge bg-secondary">Inactive</span>{% endif %}</td></tr>
+          <tr><th>Created</th><td>{{ product.created_at|date:"d M Y" }}</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card mb-3">
+      <div class="card-header"><h6 class="mb-0">Pricing</h6></div>
+      <div class="card-body">
+        <div class="mb-2">Cost: <strong>৳{{ product.cost_price|floatformat:2 }}</strong></div>
+        <div class="mb-2">Selling: <strong>৳{{ product.selling_price|floatformat:2 }}</strong></div>
+        <div>Margin: <span class="badge {% if product.profit_margin > 20 %}bg-success{% else %}bg-warning text-dark{% endif %}">{{ product.profit_margin|floatformat:1 }}%</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h6 class="mb-0">Stock</h6></div>
+      <div class="card-body text-center">
+        {% if stock %}
+        <div style="font-size:36px;font-weight:700;color:{% if stock.quantity <= product.reorder_level %}var(--danger){% else %}var(--success){% endif %}">
+          {{ stock.quantity }}
+        </div>
+        <div class="text-muted small">{{ product.get_unit_display }} in stock</div>
+        {% if stock.quantity <= product.reorder_level %}
+        <span class="badge bg-danger mt-2">Below Reorder Level ({{ product.reorder_level }})</span>
+        {% endif %}
+        {% else %}
+        <p class="text-muted">No stock record</p>
+        {% endif %}
+        <a href="{% url 'inventory:adjust' %}" class="btn btn-sm btn-outline-primary mt-2">Adjust Stock</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

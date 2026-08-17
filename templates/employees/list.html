@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% block title %}Employees{% endblock %}
+{% block page_title %}Employees{% endblock %}
+{% block page_subtitle %}Manage your workforce — {{ total }} total employees{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Employee Management</h1>
+    <p class="page-subtitle">View, add, and manage all employees</p>
+  </div>
+  <a href="{% url 'employees:add' %}" class="btn btn-primary">
+    <i class="fa-solid fa-plus"></i> Add Employee
+  </a>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4">
+  <div class="card-body" style="padding: 16px 20px;">
+    <form method="GET" style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+      <div class="search-box" style="max-width: 300px; flex: 1;">
+        <i class="fa-solid fa-search search-icon"></i>
+        <input type="text" name="q" value="{{ request.GET.q }}" placeholder="Search employees...">
+      </div>
+      <select name="department" class="form-select" style="max-width: 180px;">
+        <option value="">All Departments</option>
+        {% for dept in departments %}
+          <option value="{{ dept.id }}" {% if request.GET.department == dept.id|stringformat:"s" %}selected{% endif %}>{{ dept.name }}</option>
+        {% endfor %}
+      </select>
+      <select name="status" class="form-select" style="max-width: 150px;">
+        <option value="">All Status</option>
+        <option value="active" {% if request.GET.status == 'active' %}selected{% endif %}>Active</option>
+        <option value="inactive" {% if request.GET.status == 'inactive' %}selected{% endif %}>Inactive</option>
+        <option value="terminated" {% if request.GET.status == 'terminated' %}selected{% endif %}>Terminated</option>
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-filter"></i> Filter</button>
+      <a href="{% url 'employees:list' %}" class="btn btn-outline btn-sm">Clear</a>
+    </form>
+  </div>
+</div>
+
+<!-- Employees Grid -->
+{% if employees %}
+<div class="row g-3">
+  {% for employee in employees %}
+  <div class="col-xl-3 col-lg-4 col-md-6">
+    <div class="card" style="transition: all 0.3s; cursor: pointer;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='translateY(0)'">
+      <div class="card-body" style="padding: 20px; text-align: center;">
+        <!-- Avatar -->
+        <div style="position: relative; display: inline-block; margin-bottom: 12px;">
+          {% if employee.photo %}
+            <img src="{{ employee.photo.url }}" class="avatar avatar-lg" style="width: 64px; height: 64px; object-fit: cover; border-radius: 50%; border: 3px solid var(--accent);">
+          {% else %}
+            <div class="avatar avatar-lg" style="border-radius: 50%; margin: 0 auto;">{{ employee.get_initials }}</div>
+          {% endif %}
+          <span style="position: absolute; bottom: 0; right: 0; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--bg-card); background: {% if employee.status == 'active' %}var(--success){% elif employee.status == 'inactive' %}var(--text-muted){% else %}var(--danger){% endif %};"></span>
+        </div>
+
+        <h6 style="font-weight: 700; margin-bottom: 2px; color: var(--text-primary);">{{ employee.get_full_name }}</h6>
+        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">{{ employee.designation.name|default:"—" }}</p>
+
+        <div style="display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-bottom: 14px;">
+          <span class="badge badge-accent">{{ employee.department.name|default:"No Dept" }}</span>
+          {% if employee.status == 'active' %}
+            <span class="badge badge-success">Active</span>
+          {% elif employee.status == 'inactive' %}
+            <span class="badge badge-muted">Inactive</span>
+          {% else %}
+            <span class="badge badge-danger">Terminated</span>
+          {% endif %}
+        </div>
+
+        <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">
+          <div>🆔 {{ employee.employee_id }}</div>
+          {% if employee.phone %}<div>📞 {{ employee.phone }}</div>{% endif %}
+        </div>
+
+        <div style="display: flex; gap: 8px; justify-content: center;">
+          <a href="{% url 'employees:detail' employee.pk %}" class="btn btn-sm btn-outline">
+            <i class="fa-solid fa-eye"></i>
+          </a>
+          <a href="{% url 'employees:edit' employee.pk %}" class="btn btn-sm btn-outline">
+            <i class="fa-solid fa-pen"></i>
+          </a>
+          <a href="{% url 'employees:delete' employee.pk %}" class="btn btn-sm btn-outline" style="color: var(--danger);"
+             onclick="return confirm('Delete {{ employee.get_full_name }}?')">
+            <i class="fa-solid fa-trash"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if employees.has_other_pages %}
+<div style="display: flex; justify-content: center; margin-top: 24px;">
+  <ul class="pagination">
+    {% if employees.has_previous %}
+      <li class="page-item"><a class="page-link" href="?page={{ employees.previous_page_number }}&q={{ request.GET.q }}&department={{ request.GET.department }}&status={{ request.GET.status }}"><i class="fa-solid fa-chevron-left"></i></a></li>
+    {% endif %}
+    {% for num in employees.paginator.page_range %}
+      <li class="page-item {% if employees.number == num %}active{% endif %}">
+        <a class="page-link" href="?page={{ num }}&q={{ request.GET.q }}&department={{ request.GET.department }}&status={{ request.GET.status }}">{{ num }}</a>
+      </li>
+    {% endfor %}
+    {% if employees.has_next %}
+      <li class="page-item"><a class="page-link" href="?page={{ employees.next_page_number }}&q={{ request.GET.q }}&department={{ request.GET.department }}&status={{ request.GET.status }}"><i class="fa-solid fa-chevron-right"></i></a></li>
+    {% endif %}
+  </ul>
+</div>
+{% endif %}
+
+{% else %}
+<div class="card">
+  <div class="empty-state">
+    <i class="fa-solid fa-users"></i>
+    <h5>No Employees Found</h5>
+    <p>{% if request.GET.q %}No results for "{{ request.GET.q }}"{% else %}Add your first employee to get started{% endif %}</p>
+    <a href="{% url 'employees:add' %}" class="btn btn-primary mt-3"><i class="fa-solid fa-plus"></i> Add Employee</a>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

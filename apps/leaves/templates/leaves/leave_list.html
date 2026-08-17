@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h5 class="mb-0">Leave Requests</h5>
+    <a href="{% url 'leaves:add' %}" class="btn btn-primary btn-sm">Request Leave</a>
+  </div>
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr>
+            <th>Employee</th>
+            <th>Type</th>
+            <th>Dates</th>
+            <th>Days</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for leave in leaves %}
+          <tr>
+            <td>{{ leave.employee.get_full_name }}</td>
+            <td>{{ leave.leave_type.name }}</td>
+            <td>{{ leave.start_date }} - {{ leave.end_date }}</td>
+            <td>{{ leave.days }}</td>
+            <td>
+              <span class="badge {% if leave.status == 'approved' %}bg-success{% elif leave.status == 'pending' %}bg-warning{% elif leave.status == 'rejected' %}bg-danger{% else %}bg-secondary{% endif %}">
+                {{ leave.get_status_display }}
+              </span>
+            </td>
+            <td>
+              <a href="{% url 'leaves:detail' leave.id %}" class="btn btn-sm btn-info">View</a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="text-center py-4 text-muted">No leave requests found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

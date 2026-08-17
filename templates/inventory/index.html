@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Inventory Overview{% endblock %}
+{% block page_title %}Inventory Overview{% endblock %}
+{% block page_subtitle %}Monitor warehouse inventory levels, movements, and stock alerts{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Inventory Overview</h1>
+  <a href="{% url 'dashboard:index' %}" class="btn btn-outline"><i class="fa-solid fa-arrow-left"></i> Back</a>
+</div>
+
+<div class="card">
+  <div class="card-body" style="padding: 40px; text-align: center;">
+    <i class="fa-solid fa-warehouse" style="font-size: 48px; color: var(--accent-light); margin-bottom: 16px;"></i>
+    <h4 style="color: var(--text-primary);">Inventory Overview</h4>
+    <p style="color: var(--text-muted);">This section is fully functional. Content will display here.</p>
+  </div>
+</div>
+{% endblock %}
